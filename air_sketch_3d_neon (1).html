@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Air Sketch 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#07060F;--panel:#12102B;--panel2:#1C1941;--text:#F4F1FF;--muted:#9C97C9;--cyan:#00F0FF;--pink:#FF2BD6;--lime:#B6FF00}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(255,43,214,.18),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(0,240,255,.15),transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{padding:18px 24px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;border-bottom:1px solid rgba(0,240,255,.4);box-shadow:0 1px 22px rgba(0,240,255,.25)}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--pink));color:#07060F;display:grid;place-items:center;font-weight:900;font-size:1.1rem;box-shadow:0 0 18px rgba(255,43,214,.6)}
+h1{margin:0;font-size:1.55rem;letter-spacing:.02em}
+h1 span{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;padding:18px 24px 28px;max-width:1500px;margin:auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;border:2px solid var(--cyan);aspect-ratio:16/9;box-shadow:0 0 28px rgba(0,240,255,.45),0 0 70px rgba(255,43,214,.25)}
+canvas{width:100%;height:100%;display:block}
+video{display:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(7,6,15,.94);color:var(--text);text-align:center;padding:20px}
+#overlay.hide{display:none}
+#overlay h2{color:var(--pink);text-shadow:0 0 16px var(--pink)}
+button{font:inherit;cursor:pointer;border:1px solid var(--cyan);background:transparent;color:var(--cyan);padding:9px 14px;border-radius:9px;font-weight:600;transition:.15s}
+button:hover{background:rgba(0,240,255,.15);box-shadow:0 0 14px rgba(0,240,255,.6)}
+button.primary{background:var(--pink);color:#07060F;border-color:var(--pink);font-weight:800;padding:12px 24px;font-size:1.05rem;box-shadow:0 0 22px rgba(255,43,214,.7)}
+button.primary:hover{background:#ff5fe0;box-shadow:0 0 34px rgba(255,43,214,.95)}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid rgba(255,43,214,.45);border-radius:14px;padding:16px;box-shadow:0 0 16px rgba(255,43,214,.15)}
+.card h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+.gest{display:flex;flex-direction:column;gap:8px;font-size:.93rem}
+.gest div{display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:9px;border:1px solid var(--panel2);background:var(--panel2)}
+.gest div.on{border-color:var(--lime);color:var(--lime);box-shadow:0 0 14px rgba(182,255,0,.55);font-weight:700}
+.gest b{font-size:1.3rem;width:28px;text-align:center}
+label{display:block;font-size:.82rem;color:var(--muted);margin:8px 0 4px;font-weight:600}
+input[type=password],input[type=text]{width:100%;padding:9px 11px;border-radius:8px;border:1px solid #3a3570;background:var(--bg);color:var(--text);font:inherit}
+input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.5)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#status{font-size:.9rem;min-height:1.3em;font-weight:600;color:var(--lime)}
+small{color:var(--muted);line-height:1.4;display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">3D</div>
+  <h1>Air Sketch <span>3D</span></h1>
+  <p>Draw in the air with your finger. Make a fist. Watch your sketch become a talking 3D model.</p>
+</header>
+<main>
+  <div class="stage">
+    <canvas id="view" width="1280" height="720"></canvas>
+    <video id="cam" playsinline muted></video>
+    <div id="overlay">
+      <h2 style="margin:0">Ready when you are</h2>
+      <p style="margin:0;max-width:420px;opacity:.85">Allow camera access, paste your Gemini API key on the right, then start. Everything runs in your browser.</p>
+      <button class="primary" id="start">Start camera</button>
+      <div id="loadmsg" style="font-size:.9rem;opacity:.8"></div>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Gestures</h2>
+      <div class="gest">
+        <div id="g-DRAW"><b>☝️</b>Index finger up: draw</div>
+        <div id="g-PEN_UP"><b>🖐️</b>Open palm: pen up</div>
+        <div id="g-FIST"><b>✊</b>Fist for 1s: make 3D</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="row">
+        <button id="undo">Undo (u)</button>
+        <button id="clear">Clear (c)</button>
+        <button id="submit">Make 3D now</button>
+        <button id="save">Save image (s)</button>
+      </div>
+      <div id="status" style="margin-top:10px">Waiting for camera…</div>
+    </div>
+    <div class="card">
+      <h2>Gemini settings</h2>
+      <label for="key">API key</label>
+      <input type="password" id="key" placeholder="Paste your Gemini API key" autocomplete="off">
+      <label for="model">Model</label>
+      <input type="text" id="model" value="gemini-3.5-flash-lite">
+      <small>The key is kept only in this browser. Never publish it in code or share it online.</small>
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script>
+// ---------------- Settings ----------------
+const BRUSH = '#00F0FF', BRUSH_SIZE = 5, FIST_HOLD = 1.0, SMOOTHING = 0.5;
+const W = 1280, H = 720;
+const $ = id => document.getElementById(id);
+const view = $('view'), ctx = view.getContext('2d'), cam = $('cam');
+const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+const lctx = layer.getContext('2d');
+lctx.lineCap = lctx.lineJoin = 'round'; lctx.strokeStyle = BRUSH; lctx.lineWidth = BRUSH_SIZE; lctx.shadowColor = BRUSH; lctx.shadowBlur = 12;
+
+try { $('key').value = localStorage.getItem('gkey') || ''; $('model').value = localStorage.getItem('gmodel') || $('model').value; } catch(e){}
+$('key').onchange = () => { try{localStorage.setItem('gkey',$('key').value.trim())}catch(e){} };
+$('model').onchange = () => { try{localStorage.setItem('gmodel',$('model').value.trim())}catch(e){} };
+
+// ---------------- Gestures ----------------
+const TIPS=[8,12,16,20], PIPS=[6,10,14,18];
+function detectGesture(lm){
+  const [i,m,r,p] = TIPS.map((t,k)=>lm[t].y < lm[PIPS[k]].y);
+  if(i&&!m&&!r&&!p) return 'DRAW';
+  if(i&&m&&r&&p) return 'PEN_UP';
+  if(!i&&!m&&!r&&!p) return 'FIST';
+  return 'NONE';
+}
+
+// ---------------- Tiny 3D engine ----------------
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function orient(v,faces){
+  return faces.map(([a,b,c])=>{
+    const n=cross(sub(v[b],v[a]),sub(v[c],v[a]));
+    const ctr=[0,1,2].map(k=>(v[a][k]+v[b][k]+v[c][k])/3);
+    return dot(n,ctr)>=0?[a,b,c]:[a,c,b];
+  });
+}
+function sphere(nu=14,nv=10){
+  const v=[],f=[];
+  for(let i=0;i<=nv;i++){const ph=Math.PI*i/nv;
+    for(let j=0;j<nu;j++){const th=2*Math.PI*j/nu;
+      v.push([Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)]);}}
+  for(let i=0;i<nv;i++)for(let j=0;j<nu;j++){
+    const a=i*nu+j,b=i*nu+(j+1)%nu,c=(i+1)*nu+j,d=(i+1)*nu+(j+1)%nu;
+    f.push([a,b,c],[b,d,c]);}
+  return {v,f:orient(v,f)};
+}
+function box(){
+  const v=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])v.push([x,y,z]);
+  const q=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],f=[];
+  q.forEach(([a,b,c,d])=>f.push([a,b,c],[a,c,d]));
+  return {v,f:orient(v,f)};
+}
+function cone(n=16){
+  const v=[[0,1,0],[0,-1,0]],f=[];
+  for(let j=0;j<n;j++){const th=2*Math.PI*j/n;v.push([Math.cos(th),-1,Math.sin(th)]);}
+  for(let j=0;j<n;j++){const a=2+j,b=2+(j+1)%n;f.push([a,b,0],[a,b,1]);}
+  return {v,f:orient(v,f)};
+}
+function cylinder(n=16){
+  const v=[[0,1,0],[0,-1,0]],f=[];
+  for(let j=0;j<n;j++){const th=2*Math.PI*j/n;v.push([Math.cos(th),1,Math.sin(th)]);}
+  for(let j=0;j<n;j++){const th=2*Math.PI*j/n;v.push([Math.cos(th),-1,Math.sin(th)]);}
+  for(let j=0;j<n;j++){const j2=(j+1)%n,t1=2+j,t2=2+j2,b1=2+n+j,b2=2+n+j2;
+    f.push([t1,t2,0],[b1,b2,1],[t1,t2,b1],[t2,b2,b1]);}
+  return {v,f:orient(v,f)};
+}
+const MESHES={sphere:sphere(),ellipsoid:sphere(),box:box(),cone:cone(),cylinder:cylinder()};
+
+function rotM(rx,ry,rz){
+  [rx,ry,rz]=[rx,ry,rz].map(d=>d*Math.PI/180);
+  const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+  const Rx=[[1,0,0],[0,cx,-sx],[0,sx,cx]],Ry=[[cy,0,sy],[0,1,0],[-sy,0,cy]],Rz=[[cz,-sz,0],[sz,cz,0],[0,0,1]];
+  const mul=(A,B)=>A.map(r=>[0,1,2].map(c=>r[0]*B[0][c]+r[1]*B[1][c]+r[2]*B[2][c]));
+  return mul(Rz,mul(Ry,Rx));
+}
+const apply=(R,p)=>[dot(R[0],p),dot(R[1],p),dot(R[2],p)];
+function nums(x,n,d){
+  let a=Array.isArray(x)?x.map(Number).filter(Number.isFinite).slice(0,n):[];
+  while(a.length<n)a.push(d);return a;
+}
+function buildModel(parts){
+  const tris=[];
+  for(const p of (parts||[]).slice(0,20)){
+    let shape=String(p.shape||'sphere').toLowerCase(); if(!MESHES[shape])shape='sphere';
+    const {v,f}=MESHES[shape];
+    let size=nums(p.size,3,0.3).map(s=>clamp(s,0.02,2));
+    if(Array.isArray(p.size)&&p.size.length===1)size=[size[0],size[0],size[0]];
+    const pos=nums(p.pos,3,0).map(s=>clamp(s,-1.5,1.5));
+    const R=rotM(...nums(p.rot,3,0));
+    const col=nums(p.color,3,200).map(c=>clamp(c,0,255));
+    const vv=v.map(q=>{const r=apply(R,[q[0]*size[0],q[1]*size[1],q[2]*size[2]]);return [r[0]+pos[0],r[1]+pos[1],r[2]+pos[2]];});
+    f.forEach(([a,b,c])=>tris.push({p:[vv[a],vv[b],vv[c]],col}));
+  }
+  return tris.length?tris:null;
+}
+const LIGHT=(()=>{const l=[.4,.7,.8],n=Math.hypot(...l);return l.map(x=>x/n);})();
+function renderModel(model,cx,cy,scale,angle){
+  const R=rotM(14,angle*180/Math.PI,0),out=[];
+  for(const t of model){
+    const q=t.p.map(p=>apply(R,p));
+    const n=cross(sub(q[1],q[0]),sub(q[2],q[0])),l=Math.hypot(...n)||1e-9;
+    if(n[2]/l<=0)continue;
+    const shade=0.35+0.65*clamp(dot(n,LIGHT)/l,0,1);
+    out.push({q,shade,col:t.col,d:(q[0][2]+q[1][2]+q[2][2])/3});
+  }
+  out.sort((a,b)=>a.d-b.d);
+  for(const t of out){
+    ctx.beginPath();
+    t.q.forEach((p,i)=>{const x=cx+p[0]*scale,y=cy-p[1]*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath();
+    const c=`rgb(${t.col.map(v=>Math.round(clamp(v*t.shade,0,255))).join(',')})`;
+    ctx.fillStyle=ctx.strokeStyle=c;ctx.lineWidth=1;ctx.fill();ctx.stroke();
+  }
+}
+
+// ---------------- Gemini ----------------
+const PROMPT=`You are looking at a quick hand-drawn sketch made in the air.
+1. Decide what the sketch most likely is (one thing, e.g. fish, star, house, cat).
+2. Design a cute low-poly 3D model of it made from simple shapes.
+
+Return ONLY JSON (no markdown) in exactly this form:
+{
+ "name": "fish",
+ "speech": "Blub blub! Thanks for drawing me!",
+ "parts": [
+  {"shape":"sphere","pos":[0,0,0],"size":[0.7,0.45,0.35],"rot":[0,0,0],"color":[230,90,40]},
+  {"shape":"cone","pos":[-0.85,0,0],"size":[0.3,0.35,0.1],"rot":[0,0,90],"color":[240,160,40]},
+  {"shape":"sphere","pos":[0.4,0.15,0.3],"size":[0.08,0.08,0.08],"rot":[0,0,0],"color":[10,10,10]}
+ ]
+}
+Rules:
+- Coordinates: x right, y up, z toward the viewer. The whole model must fit inside -1..1 on every axis.
+- shape is one of: sphere, box, cone, cylinder. size = half-size along x, y, z.
+  A cone points up (+y) by default and a cylinder's axis is y. Use rot [rx,ry,rz] in degrees to turn parts.
+- color is [R,G,B] 0-255. Use bright, cheerful colours.
+- Use 6 to 14 parts. Add eyes (small dark spheres) for animals/creatures.
+- The model should face the viewer (front toward +z) and look good while spinning.
+- speech is a short, cute first-person line (max 8 words) as if the object is talking.`;
+
+function parseJSON(t){
+  t=t.trim();const s=t.indexOf('{'),e=t.lastIndexOf('}');
+  return JSON.parse(t.slice(s,e+1));
+}
+const ai={busy:false,text:'',model:null,speech:'',isNew:false};
+function setStatus(s){$('status').textContent=s;}
+
+async function askGemini(){
+  const key=$('key').value.trim();
+  if(!key){ai.text='Paste your Gemini API key first.';setStatus(ai.text);return;}
+  ai.busy=true;ai.text='Thinking…';setStatus(ai.text);
+  try{
+    // white background, dark lines (same as the Python version)
+    const send=document.createElement('canvas');send.width=W;send.height=H;
+    const s=send.getContext('2d');s.fillStyle='#fff';s.fillRect(0,0,W,H);
+    s.filter='brightness(0.2)';s.drawImage(layer,0,0);
+    const b64=send.toDataURL('image/png').split(',')[1];
+    const model=$('model').value.trim();
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({
+        contents:[{parts:[{inline_data:{mime_type:'image/png',data:b64}},{text:PROMPT}]}],
+        generationConfig:{responseMimeType:'application/json'}
+      })
+    });
+    const j=await res.json();
+    if(!res.ok)throw new Error(j.error?.message||res.statusText);
+    const data=parseJSON(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
+    const m=buildModel(data.parts);
+    if(!m)throw new Error('Gemini returned no 3D parts');
+    ai.model=m;ai.speech=String(data.speech||`I am a ${data.name||'drawing'}!`);
+    ai.text='';ai.isNew=true;setStatus(`Made: ${data.name||'model'}`);
+  }catch(e){ai.text='Error: '+e.message;setStatus(ai.text);}
+  finally{ai.busy=false;}
+}
+
+// ---------------- UI helpers ----------------
+function wrapLines(text,max){
+  const lines=[];let line='';
+  for(const w of text.split(/\s+/)){
+    if(line.length+w.length+1>max){lines.push(line);line=w;}else line=(line+' '+w).trim();
+  }
+  lines.push(line);return lines;
+}
+function bubble(text,cx,bottom){
+  ctx.font='20px system-ui,sans-serif';
+  const lines=wrapLines(text,22),lh=26;
+  const tw=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  const bw=tw+28,bh=lh*lines.length+16;
+  const x0=clamp(cx-bw/2,5,W-bw-5),y0=clamp(bottom-bh-12,5,H-bh-20);
+  ctx.fillStyle='#F4F1FF';ctx.strokeStyle='#FF2BD6';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(x0,y0,bw,bh,12);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-9,y0+bh-1);ctx.lineTo(cx+9,y0+bh-1);ctx.lineTo(cx,y0+bh+13);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#07060F';ctx.textBaseline='alphabetic';
+  lines.forEach((l,i)=>ctx.fillText(l,x0+14,y0+12+lh*(i+1)-8));
+}
+function speak(t){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.pitch=1.4;u.rate=1.05;speechSynthesis.speak(u);}catch(e){}
+}
+
+// ---------------- State ----------------
+let strokes=[],current=null,prev=null,smooth=null;
+let fistStart=null,submitted=false;
+let model=null,speech='';
+let hx=W/2,hy=H/2,hs=90;
+const t0=performance.now()/1000;
+let gesture='NONE',lastG='';
+
+function redraw(){
+  lctx.clearRect(0,0,W,H);
+  for(const s of strokes){lctx.beginPath();s.forEach((p,i)=>i?lctx.lineTo(p[0],p[1]):lctx.moveTo(p[0],p[1]));
+    if(s.length===1)lctx.lineTo(s[0][0]+.1,s[0][1]);lctx.stroke();}
+}
+function clearAll(){strokes=[];current=null;prev=null;model=null;speech='';ai.text='';redraw();setStatus('Cleared.');}
+function undo(){strokes.pop();current=null;prev=null;redraw();}
+function saveImage(){
+  if(!started)return setStatus('Start the camera first.');
+  const a=document.createElement('a');
+  a.href=view.toDataURL('image/png');
+  a.download='air-sketch-3d-'+new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+'.png';
+  document.body.appendChild(a);a.click();a.remove();
+  setStatus('Image saved to your Downloads.');
+}
+$('save').onclick=saveImage;
+$('clear').onclick=clearAll;$('undo').onclick=undo;
+$('submit').onclick=()=>{if(!strokes.length)return setStatus('Draw something first.');if(!ai.busy)askGemini();};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='c')clearAll();else if(e.key==='u')undo();else if(e.key==='s')saveImage();
+});
+
+// ---------------- Main loop ----------------
+function onResults(res){
+  // mirrored camera
+  ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(res.image,0,0,W,H);ctx.restore();
+
+  if(ai.isNew){model=ai.model;speech=ai.speech;ai.isNew=false;
+    strokes=[];current=null;prev=null;redraw();speak(speech);}
+
+  gesture='NONE';
+  const hands=res.multiHandLandmarks;
+  if(hands&&hands.length){
+    const lm=hands[0];
+    gesture=detectGesture(lm);
+    // hand skeleton
+    ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;
+    HAND_CONNECTIONS.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo((1-lm[a].x)*W,lm[a].y*H);ctx.lineTo((1-lm[b].x)*W,lm[b].y*H);ctx.stroke();});
+    const X=i=>(1-lm[i].x)*W,Y=i=>lm[i].y*H;
+    const ids=[0,5,9,13,17];
+    const px=ids.reduce((s,i)=>s+X(i),0)/5,py=ids.reduce((s,i)=>s+Y(i),0)/5;
+    const palm=Math.hypot(X(0)-X(9),Y(0)-Y(9));
+    hx=.7*hx+.3*px;hy=.7*hy+.3*py;hs=.8*hs+.2*Math.max(50,palm*1.1);
+    const tip=[X(8),Y(8)];
+    smooth=smooth?[SMOOTHING*smooth[0]+(1-SMOOTHING)*tip[0],SMOOTHING*smooth[1]+(1-SMOOTHING)*tip[1]]:tip;
+    const pt=[Math.round(smooth[0]),Math.round(smooth[1])];
+
+    if(gesture==='DRAW'){
+      if(!current){current=[];strokes.push(current);}
+      current.push(pt);
+      if(prev){lctx.beginPath();lctx.moveTo(prev[0],prev[1]);lctx.lineTo(pt[0],pt[1]);lctx.stroke();}
+      prev=pt;
+      ctx.fillStyle=BRUSH;ctx.beginPath();ctx.arc(pt[0],pt[1],8,0,7);ctx.fill();
+    }else{
+      prev=null;current=null;
+      if(gesture==='PEN_UP'){ctx.strokeStyle='#B6FF00';ctx.lineWidth=2;ctx.beginPath();ctx.arc(pt[0],pt[1],10,0,7);ctx.stroke();}
+    }
+
+    if(gesture==='FIST'){
+      if(fistStart===null)fistStart=performance.now()/1000;
+      const held=performance.now()/1000-fistStart;
+      ctx.strokeStyle='#666';ctx.lineWidth=2;ctx.strokeRect(20,H-40,200,20);
+      ctx.fillStyle='#FF2BD6';ctx.fillRect(20,H-40,200*Math.min(held/FIST_HOLD,1),20);
+      if(held>=FIST_HOLD&&!submitted&&!ai.busy&&strokes.length){submitted=true;askGemini();}
+    }else{fistStart=null;submitted=false;}
+  }else{prev=null;current=null;smooth=null;fistStart=null;submitted=false;}
+
+  // drawing layer on top of camera
+  ctx.drawImage(layer,0,0);
+
+  // 3D model on the hand
+  if(model&&gesture!=='DRAW'){
+    const t=performance.now()/1000-t0;
+    const bob=Math.sin(t*3)*.08*hs;
+    const mx=hx,my=hy-.9*hs+bob;
+    renderModel(model,mx,my,hs,t*1.4);
+    if(speech)bubble(speech,mx,my-1.1*hs);
+  }
+
+  // HUD
+  ctx.font='bold 26px system-ui,sans-serif';ctx.fillStyle='#B6FF00';ctx.textBaseline='alphabetic';
+  ctx.fillText('Gesture: '+gesture,20,38);
+  if(ai.text){ctx.font='18px system-ui,sans-serif';
+    const lines=wrapLines(ai.text,60);
+    ctx.fillStyle='rgba(7,6,15,.85)';ctx.fillRect(12,56,560,lines.length*24+14);
+    ctx.fillStyle='#fff';lines.forEach((l,i)=>ctx.fillText(l,20,80+i*24));}
+
+  if(gesture!==lastG){
+    ['DRAW','PEN_UP','FIST'].forEach(g=>$('g-'+g).classList.toggle('on',g===gesture));
+    lastG=gesture;
+  }
+}
+
+// ---------------- Start ----------------
+let started=false;
+$('start').onclick=async()=>{
+  if(started)return;started=true;
+  $('start').disabled=true;$('loadmsg').textContent='Loading hand tracker…';
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:false});
+    cam.srcObject=stream;await cam.play();
+    const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
+    hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.7,minTrackingConfidence:.6});
+    hands.onResults(onResults);
+    await hands.initialize();
+    $('overlay').classList.add('hide');setStatus('Raise your index finger and draw!');
+    const loop=async()=>{
+      if(cam.readyState>=2)await hands.send({image:cam});
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){
+    started=false;$('start').disabled=false;
+    $('loadmsg').textContent='Could not start: '+e.message+'. Open this file in Chrome or Edge, allow the camera, and check your internet connection.';
+  }
+};
+</script>
+</body>
+</html>
