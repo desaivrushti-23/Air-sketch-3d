@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Air Sketch 3D</title>
+<meta name="claude:search" content="Landing page for Air Sketch 3D, a webcam hand-tracking app where you draw in the air with one finger and a fist turns the sketch into a spinning 3D model that talks. Brushed steel and chrome look with a playable drawing plate. Also known as air drawing, gesture drawing, sketch to 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --gun:#07060F; --graphite:#12102B; --steel:#9C97C9; --chrome:#F4F1FF; --shadow:#07060F; --cyan:#00F0FF; --pink:#FF2BD6; --lime:#B6FF00; --panel2:#1C1941;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--gun);color:var(--chrome);font:400 1.05rem/1.6 var(--body);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(244,241,255,.03) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 7px),
+    radial-gradient(900px 500px at 85% -5%,rgba(255,43,214,.18),transparent 60%),radial-gradient(800px 500px at -5% 105%,rgba(0,240,255,.15),transparent 60%),linear-gradient(180deg,#1C1941,#07060F 45%,#12102B);
+  background-attachment:fixed}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* metal surfaces */
+.plate{position:relative;border-radius:10px;
+  background:
+    repeating-linear-gradient(90deg,rgba(244,241,255,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(135deg,#1C1941 0%,#12102B 35%,#1C1941 55%,#07060F 100%);
+  box-shadow:inset 0 1px 0 rgba(244,241,255,.3),inset 0 -2px 0 #07060F,0 18px 40px rgba(7,6,15,.7),0 0 0 1px #FF2BD6,0 0 22px rgba(255,43,214,.25)}
+.rv{position:absolute;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#F4F1FF,#9C97C9 35%,#1C1941 75%,#07060F);box-shadow:0 1px 2px rgba(0,0,0,.8)}
+.rv.a{top:10px;left:10px}.rv.b{top:10px;right:10px}.rv.c{bottom:10px;left:10px}.rv.d{bottom:10px;right:10px}
+
+/* hero */
+header.hero{padding:clamp(40px,8vw,90px) 0 40px;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 1.2rem var(--display);letter-spacing:.08em;color:var(--steel);margin-bottom:18px}
+.brand i{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 30deg,#F4F1FF,#9C97C9,#00F0FF,#1C1941,#FF2BD6,#F4F1FF);box-shadow:0 0 0 2px #07060F,0 0 14px rgba(0,240,255,.6)}
+h1{margin:0;font:900 clamp(3.6rem,13vw,9.5rem)/.85 var(--display);letter-spacing:.01em;text-transform:uppercase;
+  background:linear-gradient(180deg,#F4F1FF 0%,#F4F1FF 30%,#9C97C9 50%,#F4F1FF 54%,#F4F1FF 75%,#9C97C9 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #FF2BD6) drop-shadow(0 0 26px rgba(0,240,255,.35))}
+.lede{max-width:34em;margin:22px auto 0;color:#9C97C9;font-size:1.2rem}
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{font:700 1.15rem var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+  padding:12px 26px;border-radius:6px;border:1px solid #FF2BD6;color:#07060F;
+  background:linear-gradient(180deg,#ff6ae6,#FF2BD6 50%,#c71fa6);
+  box-shadow:inset 0 1px 0 rgba(244,241,255,.6),0 4px 0 #7a0f66,0 0 22px rgba(255,43,214,.6);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(244,241,255,.6),0 1px 0 #7a0f66,0 0 12px rgba(255,43,214,.6)}
+.btn.dark{color:#00F0FF;border-color:#00F0FF;background:linear-gradient(180deg,#1C1941,#12102B);box-shadow:inset 0 1px 0 rgba(244,241,255,.2),0 4px 0 #07060F,0 0 16px rgba(0,240,255,.35)}
+
+/* demo */
+#demo{padding:30px 0 60px}
+.bezel{padding:26px}
+.screen{position:relative;border-radius:6px;overflow:hidden;background:#07060F;aspect-ratio:16/10;
+  box-shadow:inset 0 0 0 2px #000,inset 0 0 40px rgba(0,240,255,.1),0 0 0 3px #1C1941,0 0 0 4px #00F0FF,0 0 26px rgba(0,240,255,.4)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(244,241,255,.03) 0 1px,transparent 1px 3px)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;color:#9C97C9;opacity:.6;
+  font:700 clamp(1.4rem,4vw,2.4rem) var(--display);letter-spacing:.05em;transition:opacity .3s}
+.hint.off{opacity:0}
+.status{position:absolute;left:14px;bottom:12px;font:600 .95rem var(--body);color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,.6);z-index:2}
+.ctrls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.ctrls .btn{font-size:1rem;padding:9px 20px}
+
+/* sections */
+section.blk{padding:50px 0}
+h2{margin:0 0 6px;font:900 clamp(2.2rem,6vw,3.6rem)/1 var(--display);text-transform:uppercase;
+  background:linear-gradient(180deg,#F4F1FF,#9C97C9 60%,#F4F1FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9C97C9;margin:0 0 30px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.g{padding:30px 24px 26px;text-align:center}
+.g svg{width:84px;height:84px;margin-bottom:6px;filter:drop-shadow(0 0 8px rgba(0,240,255,.6))}
+.g h3{margin:0;font:900 1.9rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--chrome)}
+.g p{margin:6px 0 0;color:#9C97C9;font-size:1rem}
+.eng{display:inline-block;margin-top:12px;padding:3px 14px;border-radius:4px;font:700 1rem var(--display);letter-spacing:.06em;
+  color:#07060F;background:#B6FF00;box-shadow:0 0 14px rgba(182,255,0,.5)}
+.steps{display:grid;gap:18px;counter-reset:s}
+.st{display:grid;grid-template-columns:70px 1fr;gap:18px;align-items:center;padding:22px 26px 22px 22px}
+.st::before{counter-increment:s;content:counter(s);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  font:900 2rem var(--display);color:#07060F;background:radial-gradient(circle at 35% 30%,#F4F1FF,#00F0FF 55%,#1C1941);
+  box-shadow:0 0 0 3px #07060F,0 0 0 5px #00F0FF,0 0 18px rgba(0,240,255,.6)}
+.st h3{margin:0;font:900 1.6rem var(--display);letter-spacing:.03em;text-transform:uppercase}
+.st p{margin:2px 0 0;color:#9C97C9}
+pre{margin:0;padding:24px 26px;overflow-x:auto;font:500 1rem/1.7 ui-monospace,Consolas,Menlo,monospace;color:var(--cyan);
+  background:#07060F;border-radius:6px;box-shadow:inset 0 0 0 2px #000,0 0 0 2px #00F0FF}
+.setup{padding:28px}
+.setup p{margin:18px 0 0;color:#9C97C9}
+kbd{font:700 .9rem var(--body);padding:1px 9px;border-radius:4px;color:#07060F;background:#B6FF00;box-shadow:0 2px 0 #1C1941}
+footer{padding:50px 0 70px;text-align:center;color:#9C97C9;font-size:.95rem}
+
+@media (max-width:800px){.grid{grid-template-columns:1fr}.bezel{padding:16px}.st{grid-template-columns:56px 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="brand"><i></i>Air Sketch</div>
+  <h1>Draw in the air.<br>Hold a fist.<br>Get a 3D model.</h1>
+  <p class="lede">Point one finger at your webcam and sketch. Close your hand, and Gemini works out what you drew, builds it in 3D and spins it on your palm while it talks back.</p>
+  <div class="cta-row">
+    <a class="btn" href="#demo">Try the sketch plate</a>
+    <a class="btn dark" href="#run">Run it yourself</a>
+  </div>
+</header>
+
+<section id="demo" aria-label="Interactive demo">
+  <div class="plate bezel">
+    <i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i>
+    <div class="screen">
+      <canvas id="cv" aria-label="Drawing area. Draw with your mouse or finger."></canvas>
+      <div class="hint" id="hint">Draw something here</div>
+      <div class="status" id="st">Pen ready</div>
+    </div>
+    <div class="ctrls">
+      <button class="btn" id="fist" type="button">Make a fist</button>
+      <button class="btn dark" id="undo" type="button">Undo</button>
+      <button class="btn dark" id="clear" type="button">Clear</button>
+    </div>
+  </div>
+</section>
+
+<section class="blk">
+  <h2>Three gestures. That’s the whole interface.</h2>
+  <p class="sub">No stylus, no headset, no mouse. Your webcam reads your hand and the sketch appears on screen.</p>
+  <div class="grid">
+    <div class="plate g"><i class="rv a"></i><i class="rv b"></i>
+      <svg viewBox="0 0 80 80" fill="none" stroke="#F4F1FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 40V12a5 5 0 0 1 10 0v28"/><path d="M44 40c0-4 10-4 10 2v4c0 4 8 2 8 8v6c0 8-8 12-16 12H38c-8 0-14-6-16-12l-4-10c-1-4 4-6 7-3l5 6"/></svg>
+      <h3>Index up</h3><p>The fingertip becomes a cyan brush. Move it and the line follows.</p><span class="eng">Draw</span></div>
+    <div class="plate g"><i class="rv a"></i><i class="rv b"></i>
+      <svg viewBox="0 0 80 80" fill="none" stroke="#F4F1FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 44V24a4 4 0 0 1 8 0v14M30 38V14a4 4 0 0 1 8 0v24M38 38V12a4 4 0 0 1 8 0v26M46 38V16a4 4 0 0 1 8 0v30c0 14-8 24-18 24-8 0-12-6-16-14l-6-10a4 4 0 0 1 7-4l5 6"/></svg>
+      <h3>Open palm</h3><p>Lift the pen. Reposition your hand without leaving a mark.</p><span class="eng">Pen up</span></div>
+    <div class="plate g"><i class="rv a"></i><i class="rv b"></i>
+      <svg viewBox="0 0 80 80" fill="none" stroke="#F4F1FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="28" width="42" height="34" rx="12"/><path d="M26 28v-4a5 5 0 0 1 10 0v4M36 28v-6a5 5 0 0 1 10 0v6M46 28v-4a5 5 0 0 1 10 0v4M20 46c-6 0-8-8-2-10"/></svg>
+      <h3>Fist, one second</h3><p>Hold it and the sketch goes to Gemini to be recognised and modelled.</p><span class="eng">Forge</span></div>
+  </div>
+</section>
+
+<section class="blk">
+  <h2>From scribble to spinning solid</h2>
+  <p class="sub">Everything runs from a single Python script on your own machine.</p>
+  <div class="steps">
+    <div class="plate st"><i class="rv a"></i><i class="rv b"></i><div><h3>Sketch</h3><p>Hand tracking from MediaPipe turns your fingertip into smooth, jitter-filtered strokes.</p></div></div>
+    <div class="plate st"><i class="rv a"></i><i class="rv b"></i><div><h3>Recognise</h3><p>Hold a fist and Gemini looks at the drawing and decides what it is.</p></div></div>
+    <div class="plate st"><i class="rv a"></i><i class="rv b"></i><div><h3>Model</h3><p>A small built-in 3D engine shades the result as a solid you can see turning above your hand.</p></div></div>
+    <div class="plate st"><i class="rv a"></i><i class="rv b"></i><div><h3>Talk</h3><p>The model introduces itself out loud, so your doodle gets a voice.</p></div></div>
+  </div>
+</section>
+
+<section class="blk" id="run">
+  <h2>Run it yourself</h2>
+  <p class="sub">You need a webcam, Python and a Gemini API key.</p>
+  <div class="plate setup"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i>
+<pre>pip install opencv-python mediapipe numpy
+export GEMINI_API_KEY="your-key-here"
+python air_sketch_3D.py</pre>
+    <p>While it runs: <kbd>c</kbd> clears everything, <kbd>u</kbd> undoes the last stroke, <kbd>q</kbd> quits.</p>
+  </div>
+</section>
+
+<footer>Air Sketch 3D. Made with a webcam, a hand and a lot of steel.</footer>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),hint=document.getElementById('hint'),st=document.getElementById('st');
+  var strokes=[],cur=null,mode='draw',angle=0,raf=0,holdT=0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+  function W(){return cv.clientWidth}function H(){return cv.clientHeight}
+  function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+  function line(pts,map,w,col,glow){
+    if(pts.length<1)return;ctx.beginPath();
+    pts.forEach(function(p,i){var q=map(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});
+    ctx.lineWidth=w;ctx.strokeStyle=col;ctx.shadowColor=glow;ctx.shadowBlur=glow?12:0;ctx.stroke()}
+  function flat(p){return[p[0]*W(),p[1]*H()]}
+  function draw(){
+    ctx.clearRect(0,0,W(),H());ctx.lineCap='round';ctx.lineJoin='round';
+    if(mode==='draw'){strokes.forEach(function(s){line(s,flat,5,'#00F0FF','#00F0FF')});return}
+    var c=Math.cos(angle),s=Math.sin(angle),L=7;
+    for(var k=-L;k<=L;k++){
+      var z=k*0.012,f=Math.abs(k)/L,front=k===L||k===-L;
+      var map=function(p){var x=p[0]-.5,y=p[1]-.5,x3=x*c+z*s,z3=-x*s+z*c;var sc=1/(1.6-z3*1.2);return[W()*(.5+x3*sc*1.6),H()*(.5+y*sc*1.6)]};
+      var l=Math.round(70-f*35);
+      strokes.forEach(function(st2){line(st2,map,front?3.5:2,front?'#F4F1FF':'hsl(255 30% '+l+'%)',front?'#00F0FF':'')});
+    }
+  }
+  function spin(){angle+=.02;draw();raf=requestAnimationFrame(spin)}
+  function reset(){cancelAnimationFrame(raf);clearTimeout(holdT);mode='draw';st.textContent='Pen ready';draw()}
+  cv.addEventListener('pointerdown',function(e){if(mode!=='draw')reset();cv.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);hint.classList.add('off');st.textContent='Drawing'});
+  cv.addEventListener('pointermove',function(e){if(!cur)return;cur.push(pos(e));draw()});
+  function up(){if(cur){cur=null;st.textContent='Pen up'}}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  document.getElementById('clear').onclick=function(){reset();strokes=[];hint.classList.remove('off');draw()};
+  function undo(){reset();strokes.pop();if(!strokes.length)hint.classList.remove('off');draw()}
+  document.getElementById('undo').onclick=undo;
+  document.getElementById('fist').onclick=function(){
+    if(!strokes.length){st.textContent='Draw something first';return}
+    reset();st.textContent='Fist detected, hold…';
+    holdT=setTimeout(function(){mode='spin';st.textContent=reduce?'Sketch extruded to 3D':'Sketch extruded, spinning in 3D';if(reduce){angle=.6;draw()}else spin()},1000)};
+  window.addEventListener('keydown',function(e){if(e.target.tagName==='BUTTON')return;if(e.key==='c')document.getElementById('clear').click();if(e.key==='u')undo()});
+  window.addEventListener('resize',size);size();
+})();
+</script>
+</body>
+</html>
